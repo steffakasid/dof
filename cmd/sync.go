@@ -60,6 +60,18 @@ var syncCmd = &cobra.Command{
 			eh.IsFatalError(err)
 			if len(status) > 0 {
 
+				logger.Info("Adding changed files...")
+				for file, s := range status {
+					switch s {
+					case "M", " ":
+						err = wt.AddWithOptions(&git.AddOptions{Path: file, SkipStatus: true})
+						eh.IsFatalError(err)
+					case "D":
+						_, err = wt.Remove(file)
+						eh.IsFatalError(err)
+					}
+				}
+
 				logger.Info("Commiting changed files...")
 				opts := &git.CommitOptions{}
 				_, err = wt.Commit("Synchronized dot files!", opts)
