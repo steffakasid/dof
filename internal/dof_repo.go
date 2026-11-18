@@ -3,6 +3,7 @@ package internal
 import (
 	"bufio"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"path"
@@ -189,23 +190,23 @@ func (dof *dofRepo) Status() (map[string]string, error) {
 		workFile := f.Name
 
 		// Open the working tree file
-		wf, err := os.Open(workFile)
+		wf, err := wt.Filesystem.Open(workFile)
 		if err != nil {
 			// File missing in working tree = deleted
 			status[workFile] = "D"
 			return nil
 		}
-		defer wf.Close()
 
 		// Compare hashes
 		blobHash := f.Hash
 
-    
-		workBlobHash := plumbing.ComputeHash(plumbing.BlobObject, wf)
+		content, err := io.ReadAll(wf)
+		wf.Close()
 		if err != nil {
 			return err
 		}
 
+		workBlobHash := plumbing.ComputeHash(plumbing.BlobObject, content)
 		if blobHash != workBlobHash {
 			status[workFile] = "M" // modified
 		} else {
