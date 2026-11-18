@@ -222,6 +222,29 @@ func (dof *dofRepo) Status() (map[string]string, error) {
 	return status, nil
 }
 
+func (dof *dofRepo) Log() ([]*object.Commit, error) {
+	headRef, err := dof.Head()
+	if err != nil {
+		return nil, err
+	}
+
+	commitIter, err := dof.Repository.Log(&git.LogOptions{From: headRef.Hash()})
+	if err != nil {
+		return nil, err
+	}
+
+	var commits []*object.Commit
+	err = commitIter.ForEach(func(c *object.Commit) error {
+		commits = append(commits, c)
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return commits, nil
+}
+
 func (dof *dofRepo) addGitIgnore() error {
 	gitIgnore := path.Join(dof.workDirPath, ".gitignore")
 	file, err := os.Create(gitIgnore)

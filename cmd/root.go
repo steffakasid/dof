@@ -40,11 +40,11 @@ when reading https://www.atlassian.com/git/tutorials/dotfiles. But finally I did
 way to do it with aliases (which must exist and be defined in a dotfile e.g. zshrc. Therefore
 to avoid this chicken and egg problem. I decided to write a little go program and here it is ;)
 
-Most of the git commands now uses go-git library but as the status command doesn't work like
-the native one a local git installation which is in the path is still necessary.
+Most of the git commands now use the go-git library, including status and log,
+so a local git installation is no longer strictly necessary for these.
 
-If you experience any issues which can't be resolved via dof you can still run any git command
-using:
+If you experience any issues which can't be resolved via dof you can still run
+any git command using:
 /usr/bin/git --git-dir=$HOME/.dof/ --work-tree=$HOME`,
 }
 
